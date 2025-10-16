@@ -1,0 +1,330 @@
+html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nyxoria Editors House</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Ensure the custom background gradient works nicely with Tailwind's utility classes */
+      body {
+        background: linear-gradient(to bottom, #0a1a4b, #0d2a6b, #08132f);
+      }
+
+      /* --- RAIN EFFECT STYLES --- */
+      .rain-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none; /* Allows clicks to go through to the content */
+        z-index: -10; /* Place behind all content */
+        overflow: hidden;
+      }
+
+      /* Shared styles for both rain layers (using pseudo-elements) */
+      .rain-canvas::before, .rain-canvas::after {
+        content: '';
+        position: absolute;
+        top: -300vh; /* Start far above the screen (3x viewport height) */
+        left: 0;
+        /* Set dimensions for the area where the box-shadows appear */
+        width: 3800px; 
+        height: 600vh; /* Make it long enough to cover the fall animation */
+        background: transparent;
+        animation-name: rain-fall;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+      }
+
+      @keyframes rain-fall {
+        to {
+          /* Move the rain from -300vh down to +300vh, creating a continuous loop */
+          transform: translateY(300vh);
+        }
+      }
+      
+      /* Rain Layer 1: Fast, dense, and close */
+      .rain-canvas::before {
+        /* Pseudo-random coordinates for the box-shadows to simulate many drops */
+        box-shadow: 
+          20px 20px #fff, 100px 150px #fff, 180px 200px #fff, 300px 50px #fff, 
+          450px 250px #fff, 580px 120px #fff, 700px 320px #fff, 850px 180px #fff, 
+          950px 400px #fff, 1020px 20px #fff, 1150px 280px #fff, 1280px 100px #fff, 
+          1400px 350px #fff, 1550px 80px #fff, 1680px 220px #fff, 1800px 450px #fff, 
+          1950px 10px #fff, 2080px 260px #fff, 2200px 380px #fff, 2350px 140px #fff, 
+          2500px 300px #fff, 2650px 70px #fff, 2780px 230px #fff, 2900px 420px #fff, 
+          3050px 160px #fff, 3200px 340px #fff, 3350px 90px #fff, 3480px 250px #fff, 
+          3600px 480px #fff, 3750px 110px #fff;
+        opacity: 0.6;
+        animation-duration: 5s; /* Faster animation */
+      }
+
+      /* Rain Layer 2: Slower, lighter, and in the distance */
+      .rain-canvas::after {
+        /* Second set of coordinates, vertically offset to avoid pattern recognition */
+        box-shadow: 
+          20px 1020px #fff, 100px 1150px #fff, 180px 1200px #fff, 300px 1050px #fff, 
+          450px 1250px #fff, 580px 1120px #fff, 700px 1320px #fff, 850px 1180px #fff, 
+          950px 1400px #fff, 1020px 1020px #fff, 1150px 1280px #fff, 1280px 1100px #fff, 
+          1400px 1350px #fff, 1550px 1080px #fff, 1680px 1220px #fff, 1800px 1450px #fff, 
+          1950px 1010px #fff, 2080px 1260px #fff, 2200px 1380px #fff, 2350px 1140px #fff, 
+          2500px 1300px #fff, 2650px 1070px #fff, 2780px 1230px #fff, 2900px 1420px #fff, 
+          3050px 1160px #fff, 3200px 1340px #fff, 3350px 1090px #fff, 3480px 1250px #fff, 
+          3600px 1480px #fff, 3750px 1110px #fff;
+        opacity: 0.3;
+        animation-duration: 8s; /* Slower animation */
+      }
+      /* --- END RAIN EFFECT STYLES --- */
+    </style>
+    <script>
+      // Configure Tailwind to use Lemon Milk as the primary font family
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              // Set 'Lemon Milk' as the default sans font for the entire app
+              sans: ['Lemon Milk', 'Inter', 'sans-serif'],
+            },
+          }
+        }
+      }
+
+      /**
+       * JavaScript function to switch the active content tab.
+       * @param {string} tabId - The ID of the tab content to show (e.g., 'announcements').
+       */
+      function openTab(tabId) {
+        // 1. Hide all tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+          content.classList.add('hidden');
+        });
+
+        // 2. Deactivate all tab buttons (reset styling)
+        document.querySelectorAll('.tab-button').forEach(button => {
+          button.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'shadow-lg');
+          button.classList.add('bg-blue-800/30', 'hover:bg-blue-700/50');
+        });
+
+        // 3. Show the selected tab content
+        const activeContent = document.getElementById(tabId + '-content');
+        if (activeContent) {
+          activeContent.classList.remove('hidden');
+        }
+
+        // 4. Activate the selected tab button (apply active styling)
+        const activeButton = document.getElementById(tabId + '-tab');
+        if (activeButton) {
+          activeButton.classList.remove('bg-blue-800/30', 'hover:bg-blue-700/50');
+          activeButton.classList.add('bg-blue-600', 'hover:bg-blue-700', 'shadow-lg');
+        }
+      }
+
+      // Automatically open the default tab (Announcements) when the page loads
+      window.onload = () => {
+        openTab('announcements');
+      }
+    </script>
+  </head>
+  <!-- Applying all original body styles using Tailwind utilities -->
+  <body class="min-h-screen text-white text-center font-sans">
+    
+    <!-- RAIN EFFECT CONTAINER (Empty div used to host the ::before and ::after rain layers) -->
+    <div class="rain-canvas"></div>
+
+    <header class="pt-16 pb-8 px-5 relative z-10">
+      <h1 class="text-5xl md:text-6xl mb-2 font-extrabold tracking-tight">Nyxoria Editors House!</h1>
+      <!-- Original color: #a8c7ff -->
+      <!-- Subtitle updated here -->
+      <p class="text-[#a8c7ff] text-lg md:text-xl subtitle font-light">roblox editor preppy ah house</p>
+    </header>
+
+    <!-- TAB NAVIGATION -->
+    <div class="flex justify-center mb-10 relative z-10 max-w-5xl mx-auto px-4">
+      <button id="announcements-tab" class="tab-button bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-t-xl transition duration-200 shadow-lg" onclick="openTab('announcements')">Announcements</button>
+      <button id="events-tab" class="tab-button bg-blue-800/30 hover:bg-blue-700/50 text-white font-semibold py-3 px-6 rounded-t-xl transition duration-200" onclick="openTab('events')">Events</button>
+      <!-- EMOTES TAB -->
+      <button id="emotes-tab" class="tab-button bg-blue-800/30 hover:bg-blue-700/50 text-white font-semibold py-3 px-6 rounded-t-xl transition duration-200" onclick="openTab('emotes')">Emote Sheet</button>
+      <!-- NEW MEMBERS TAB -->
+      <button id="members-tab" class="tab-button bg-blue-800/30 hover:bg-blue-700/50 text-white font-semibold py-3 px-6 rounded-t-xl transition duration-200" onclick="openTab('members')">Members</button>
+      <button id="faqsheet-tab" class="tab-button bg-blue-800/30 hover:bg-blue-700/50 text-white font-semibold py-3 px-6 rounded-t-xl transition duration-200" onclick="openTab('faqsheet')">FAQ Sheet</button>
+      <button id="applications-tab" class="tab-button bg-blue-800/30 hover:bg-blue-700/50 text-white font-semibold py-3 px-6 rounded-t-xl transition duration-200" onclick="openTab('applications')">Applications</button>
+    </div>
+
+    <!-- MAIN TAB CONTENT CONTAINER -->
+    <main class="max-w-6xl mx-auto my-0 p-5 relative z-10">
+
+      <!-- 1. ANNOUNCEMENTS TAB CONTENT -->
+      <div id="announcements-content" class="tab-content hidden">
+        <div class="bg-blue-900/40 border border-[#1e4ba0] rounded-xl p-10 backdrop-blur-md shadow-2xl transition duration-300 max-w-2xl mx-auto">
+          <h2 class="text-3xl font-bold text-[#d0e3ff] mb-4">📢 Latest News from Nyxoria</h2>
+          <div class="text-left space-y-4">
+            <!-- MODIFIED ANNOUNCEMENT -->
+            <div class="p-4 bg-blue-900/60 rounded-lg border border-blue-700/50">
+                <p class="text-lg font-semibold text-blue-300">Applications Update!</p>
+                <!-- UPDATED REFERENCE to FAQ Sheet -->
+                <p class="text-[#b8d1ff] text-sm mt-1">Applactions will be opened again soon! Mark your calendars for **November 21st, 5PM PDT**.</p>
+                <p class="text-xs text-blue-400/70 mt-2">— Posted by Owner aydxnz on Oct 15, 2025</p>
+            </div>
+            <div class="p-4 bg-blue-900/60 rounded-lg border border-blue-700/50">
+                <!-- TEXT UPDATED HERE -->
+                <p class="text-lg font-semibold text-blue-300">Welcome our Newest Member: M4dzy!</p>
+                <p class="text-[#b8d1ff] text-sm mt-1">Welcome to our newest editor, M4dzy! We're excited to see your next Roblox edit. Say hi in the chat!</p>
+                <p class="text-xs text-blue-400/70 mt-2">— Posted by Manager chevelleee on Oct 14, 2025</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. EVENTS TAB CONTENT (Original 'No Events' section moved here) -->
+      <div id="events-content" class="tab-content hidden">
+        <div class="w-full max-w-xl card bg-blue-900/30 border border-[#1e4ba0] rounded-2xl p-10 backdrop-blur-md shadow-2xl transition duration-300 mx-auto">
+          <h2 class="text-3xl font-bold text-[#d0e3ff] mb-4">No Events Scheduled Right Now 😔</h2>
+          <p class="text-[#b8d1ff] text-lg font-light">We are working hard behind the scenes planning new challenges! Check back for the next big competition.</p>
+        </div>
+      </div>
+      
+      <!-- 3. EMOTES TAB CONTENT -->
+      <div id="emotes-content" class="tab-content hidden">
+        <div class="bg-blue-900/40 border border-[#1e4ba0] rounded-xl p-8 md:p-10 backdrop-blur-md shadow-2xl transition duration-300 max-w-4xl mx-auto text-left">
+          <h2 class="text-3xl font-bold text-[#d0e3ff] text-center mb-6">💃 Editor Emote Quick Sheet</h2>
+          <p class="text-[#b8d1ff] text-center mb-6">A list of commonly used emotes (from games like TTD3) and the mood or style they typically represent in a professional edit.</p>
+
+          <div class="space-y-4">
+            <!-- Sway Sway -->
+            <div class="flex flex-col md:flex-row items-start md:items-center bg-blue-900/60 p-4 rounded-lg border border-blue-700/50 shadow-lg">
+                <span class="text-xl font-extrabold text-yellow-300 w-full md:w-1/4 mb-2 md:mb-0">Sway Sway</span>
+                <p class="text-[#b8d1ff] w-full md:w-3/4">The standard, smooth, and relaxing dance, **commonly used by Owner aydxnz**. Great for **transitions, soft scenes, or setting a chill opening mood.** High re-edit flexibility.</p>
+            </div>
+
+            <!-- Groovy Acrobatic - DESCRIPTION MODIFIED -->
+            <div class="flex flex-col md:flex-row items-start md:items-center bg-blue-900/60 p-4 rounded-lg border border-blue-700/50 shadow-lg">
+                <span class="text-xl font-extrabold text-yellow-300 w-full md:w-1/4 mb-2 md:mb-0">Groovy Acrobatic</span>
+                <p class="text-[#b8d1ff] w-full md:w-3/4">A complex, highly expressive emote often utilized by member **ae_pixiie**.</p>
+            </div>
+
+            <!-- 7 Rings -->
+            <div class="flex flex-col md:flex-row items-start md:items-center bg-blue-900/60 p-4 rounded-lg border border-blue-700/50 shadow-lg">
+                <span class="text-xl font-extrabold text-yellow-300 w-full md:w-1/4 mb-2 md:mb-0">7 Rings</span>
+                <p class="text-[#b8d1ff] w-full md:w-3/4">A highly **popular emote** commonly used by editor **aejukyo**.</p>
+            </div>
+
+            <!-- Slow/Emotional to Get Started - NAME AND DESCRIPTION MODIFIED -->
+            <div class="flex flex-col md:flex-row items-start md:items-center bg-blue-900/60 p-4 rounded-lg border border-blue-700/50 shadow-lg">
+                <span class="text-xl font-extrabold text-yellow-300 w-full md:w-1/4 mb-2 md:mb-0">Get Started</span>
+                <p class="text-[#b8d1ff] w-full md:w-3/4">A quick and common starter emote, perfect for initiating a scene or segment.</p>
+            </div>
+          </div>
+          
+          <!-- NEW LINE ADDED HERE -->
+          <p class="text-green-300 text-center text-lg mt-8 font-semibold">More emote suggestions coming soon!</p>
+          
+          <p class="text-[#a8c7ff] text-center text-sm mt-4">Note: Emote availability and names may vary across Roblox games (TTD3, Vibe Cafe, etc.).</p>
+        </div>
+      </div>
+
+      <!-- 4. MEMBERS TAB CONTENT (NEW) -->
+      <div id="members-content" class="tab-content hidden">
+        <div class="bg-blue-900/40 border border-[#1e4ba0] rounded-xl p-10 backdrop-blur-md shadow-2xl transition duration-300 max-w-3xl mx-auto text-center">
+          <h2 class="text-3xl font-bold text-[#d0e3ff] mb-6">🔑 Nyxoria Team & Members Roster</h2>
+          <p class="text-[#b8d1ff] text-lg mb-8">Meet the Owners, Managers, and Editors that make up the Nyxoria House.</p>
+
+          <div class="space-y-10">
+            <!-- Owners -->
+            <div>
+                <h4 class="text-2xl font-bold text-yellow-300 mb-4 border-b border-blue-600 pb-2">Owners (2)</h4>
+                <!-- List: flex layout for usernames, slightly rounded to look more distinguished -->
+                <ul class="list-none p-0 flex flex-wrap justify-center gap-4">
+                  <li class="bg-yellow-800/60 px-5 py-3 rounded-full font-medium shadow-lg transition hover:bg-yellow-700/70 hover:scale-[1.02] cursor-default">AeJukyo</li>
+                  <li class="bg-yellow-800/60 px-5 py-3 rounded-full font-medium shadow-lg transition hover:bg-yellow-700/70 hover:scale-[1.02] cursor-default">aydxnz</li>
+                </ul>
+            </div>
+
+            <!-- Mods/Managers -->
+            <div>
+                <h4 class="text-2xl font-bold text-blue-300 mb-4 border-b border-blue-600 pb-2">Mods / Managers (2)</h4>
+                <ul class="list-none p-0 flex flex-wrap justify-center gap-4">
+                  <li class="bg-blue-700/60 px-5 py-3 rounded-full font-medium shadow-lg transition hover:bg-blue-600/70 hover:scale-[1.02] cursor-default">chevelleee</li>
+                  <li class="bg-blue-700/60 px-5 py-3 rounded-full font-medium shadow-lg transition hover:bg-blue-600/70 hover:scale-[1.02] cursor-default">blitzo_pop3.0</li>
+                </ul>
+            </div>
+
+            <!-- Members -->
+            <div>
+                <h4 class="text-2xl font-bold text-green-300 mb-4 border-b border-blue-600 pb-2">Editors / Members (10)</h4>
+                <!-- List: flex layout for usernames -->
+                <ul class="list-none p-0 flex flex-wrap justify-center gap-4">
+                  <!-- List Item: translucent blue background -->
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">okinoutline</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">zackscottygamer</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">drewppy12</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">pr1sywyd</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">s1lverrmp4</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">ae_pixiie</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">luhvalicezx</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">aeploto</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">win_aep</li>
+                  <li class="bg-blue-700/40 px-5 py-3 rounded-xl font-medium shadow-md transition hover:bg-blue-600/50">M4dzy</li>
+                </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- 5. FAQ SHEET TAB CONTENT (Cleaned up after moving members list) -->
+      <div id="faqsheet-content" class="tab-content hidden">
+        <div class="bg-blue-900/40 border border-[#1e4ba0] rounded-xl p-10 backdrop-blur-md shadow-2xl transition duration-300 max-w-3xl mx-auto text-left">
+          <h2 class="text-3xl font-bold text-[#d0e3ff] text-center mb-6">❓ Nyxoria Community FAQ Sheet</h2>
+          
+          <div class="space-y-8">
+            <!-- Q: What is Nyxoria Editors House? -->
+            <div>
+              <h3 class="text-xl font-semibold text-blue-300 mb-2">Q: What is Nyxoria Editors House?</h3>
+              <!-- EXISTING ANSWER -->
+              <p class="text-[#b8d1ff]">A: Nyxoria Editors House is a community for **Roblox editors** that focuses on **collaborative video editing**. Members participate in collabs, post their joint edits on the official house channel, and engage in events to showcase their talent and creativity.</p>
+            </div>
+            <!-- Q: How do I join Nyxoria? (UPDATED CONTENT) -->
+            <div>
+              <h3 class="text-xl font-semibold text-blue-300 mb-2">Q: How do I join Nyxoria?</h3>
+              <!-- MODIFIED INTRO PARAGRAPH -->
+              <p class="text-[#b8d1ff]">A: Joining Nyxoria requires you to meet our quality standards and **actively reach out to the Nyxoria team** for review. We look for commitment and talent in editors:</p>
+              <ul class="list-disc list-inside text-[#b8d1ff] ml-4 space-y-1 mt-2">
+                <!-- MODIFIED REQUIREMENT: The most recent update is included here. -->
+                <li>Must showcase **Roblox-related edits** on your social media (TikTok, Discord, or YouTube), primarily focused on TTD3 or other Roblox dancing game edits.</li>
+                <li>Agree to all community guidelines (no toxicity, spam, or drama).</li>
+                <!-- MODIFIED FINAL REQUIREMENT -->
+                <li>You must **get in contact with the Nyxoria team** (listed in the **Members** tab) and **submit your portfolio** to begin the review and acceptance process.</li>
+              </ul>
+            </div>
+            
+            <p class="pt-4 text-center text-sm text-yellow-200/80">
+              Note: The full team roster is now available in the dedicated **Members** tab!
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 6. APPLICATIONS TAB CONTENT -->
+      <div id="applications-content" class="tab-content hidden">
+        <div class="w-full max-w-xl card bg-blue-900/30 border border-[#1e4ba0] rounded-2xl p-10 backdrop-blur-md shadow-2xl transition duration-300 mx-auto">
+          <h2 class="text-3xl font-bold text-[#d0e3ff] mb-4">Applications Status</h2>
+          <p class="text-2xl font-extrabold text-yellow-300 uppercase tracking-widest">Opening Soon!</p>
+          <p class="text-[#b8d1ff] text-lg mt-4 font-bold">The next application wave will open on:</p>
+          <p class="text-3xl font-extrabold text-green-400 mt-2 mb-4">November 21st, 5PM PDT</p>
+          <p class="text-[#b8d1ff] text-sm">Be sure to check the **FAQ Sheet** for the latest requirements before applying.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 py-5 text-[#a8c7ff] text-sm relative z-10">
+      © 2025 Nyxoria Editors House — A community for Roblox creators
+    </footer>
+  </body>
+</html>
+
+
+
